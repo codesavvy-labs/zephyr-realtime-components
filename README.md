@@ -98,3 +98,36 @@ The cadence check allows a 10 ms deviation from the expected elapsed time by
 default. Set `PRODUCER_TIMING_TOLERANCE_MS` to a nonnegative integer to adjust
 that tolerance. For example, run
 `PRODUCER_TIMING_TOLERANCE_MS=20 ./tests/run_tests.sh`.
+
+### Reproduce GitHub Actions locally
+
+Run the following from a clean application checkout on 64-bit Ubuntu 24.04.
+This creates a separate west workspace at the same Zephyr commit used by CI.
+West downloads the modules selected by that commit's manifest and installs
+Python dependencies for Zephyr and those modules. The test script builds
+both `native_sim/native/64` configurations with the host toolchain.
+
+```bash
+sudo apt-get update
+sudo apt-get install -y build-essential cmake device-tree-compiler git ninja-build python3-venv
+
+ci_dir="$(mktemp -d)"
+python3 -m venv "$ci_dir/venv"
+source "$ci_dir/venv/bin/activate"
+python -m pip install west
+
+export ZEPHYR_BASE="$ci_dir/workspace/zephyr"
+export ZEPHYR_TOOLCHAIN_VARIANT=host
+zephyr_revision=8e1681c1d83b6a441a064564e72ba3ab7f1df49f
+git init "$ZEPHYR_BASE"
+git -C "$ZEPHYR_BASE" fetch --depth 1 https://github.com/zephyrproject-rtos/zephyr.git "$zephyr_revision"
+git -C "$ZEPHYR_BASE" checkout --detach FETCH_HEAD
+west init -l "$ZEPHYR_BASE"
+(
+    cd "$ZEPHYR_BASE"
+    west update --narrow --fetch-opt=--depth=1
+    west packages pip --install
+)
+
+./tests/run_tests.sh
+```
