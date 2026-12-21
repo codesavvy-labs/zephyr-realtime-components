@@ -1,0 +1,41 @@
+# Zephyr and CMake outputs anywhere in the tree
+build/
+build-*/
+twister-out*/
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+compile_commands.json
+.ninja_*
+build.ninja
+*.o
+*.obj
+*.a
+*.elf
+*.exe
+*.hex
+*.bin
+*.map
+*.log
+*.gcda
+*.gcno
+*.gcov
+
+# Python and local environments
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+zephyr-venv/
+.pytest_cache/
+.coverage
+.cache/
+
+# Local development
+.env
+.env.local
+.vscode/
+.idea/
+*.swp
+*~
+.DS_Store
