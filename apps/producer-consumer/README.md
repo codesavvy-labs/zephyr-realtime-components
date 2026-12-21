@@ -99,7 +99,11 @@ default. Set `PRODUCER_TIMING_TOLERANCE_MS` to a nonnegative integer to adjust
 that tolerance. For example, run
 `PRODUCER_TIMING_TOLERANCE_MS=20 ./tests/run_tests.sh`.
 
-### Reproduce GitHub Actions locally
+### Original standalone setup
+
+For the current root workflow and constrained dependencies, use the
+[shared verification guide](../../docs/verification.md). The instructions below
+record the original standalone setup.
 
 Run the following from a clean application checkout on 64-bit Ubuntu 24.04.
 This creates a separate west workspace at the same Zephyr commit used by CI.
