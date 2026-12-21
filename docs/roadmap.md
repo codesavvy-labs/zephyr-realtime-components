@@ -4,13 +4,15 @@ The two [existing applications](architecture.md) provide workloads and test evid
 
 ## Phase 1 specification candidates
 
+The [preliminary specifications](../specs/phase1/README.md) are proposed requirements awaiting review. No reusable component exists yet. Review the [open decisions](../specs/phase1/open_decisions.md) alongside the [verification matrix](../specs/phase1/verification_matrix.md).
+
 | Candidate | Starting point | Question for specification work |
 |---|---|---|
 | Bounded producer–consumer queues | The temperature application exercises saturation and drainage. | How should callers observe capacity, loss and end of input? |
 | Multiple-reader/single-writer data exchange | The sensor application demonstrates concurrent readers and an exclusive writer. | What snapshot consistency and progress properties can callers rely on under contention? |
 | Periodic task execution | The producer schedules against absolute time. | What should a task do when work extends beyond its next release? |
 
-For each candidate, identify the caller's needs, execution assumptions and observable outcomes before selecting an implementation. Plan how to trace requirements to tests and separate simulator evidence from measurements that need hardware.
+Next, review each proposal against caller needs, confirm supported operating profiles and agree on the evidence needed before design begins.
 
 ## Further opportunities
 

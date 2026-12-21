@@ -2,7 +2,7 @@
 
 This project explores how to specify and test concurrency behavior in C++17 on Zephyr RTOS. Two runnable applications demonstrate how a bounded queue responds to overload and how readers can share a consistent snapshot while a writer updates it.
 
-**Both applications have passed local native simulation tests.** A reusable component library and its behavioral specifications are planned. The applications build independently and expose no shared library API.
+**Both applications have passed local native simulation tests.** The [preliminary Phase 1 specifications](specs/phase1/README.md) are proposed requirements awaiting review. The reusable components have yet to be built. The applications build independently and expose no shared library API.
 
 ## What runs today
 
@@ -49,9 +49,9 @@ Native simulation exercises particular schedules. It cannot establish hardware d
 
 ## Development direction
 
-The next step is to describe observable behavior before extracting reusable code. For example, a queue specification should make it possible to decide which item is lost when capacity is reached and how a caller can tell. The goal is to connect each requirement to an automated check and a reproducible evidence record.
+Phase 1 describes observable behavior before any reusable code is extracted. For example, a queue specification should make it possible to decide which item is lost when capacity is reached and how a caller can tell. The goal is to connect each requirement to an automated check and a reproducible evidence record.
 
-The [roadmap](docs/roadmap.md) identifies bounded queues, multiple-reader/single-writer exchange and periodic execution as the first specification candidates.
+The [roadmap](docs/roadmap.md) identifies bounded queues, multiple-reader/single-writer exchange and periodic execution as the first specification candidates. The [verification matrix](specs/phase1/verification_matrix.md) maps the proposals to future checks.
 
 ## License
 
