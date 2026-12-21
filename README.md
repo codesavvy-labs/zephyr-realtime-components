@@ -1,8 +1,10 @@
 # Zephyr real-time components
 
+[![Zephyr native simulation on main](https://github.com/codesavvy-labs/zephyr-realtime-components/actions/workflows/zephyr-ci.yml/badge.svg?branch=main)](https://github.com/codesavvy-labs/zephyr-realtime-components/actions/workflows/zephyr-ci.yml)
+
 This project explores how to specify and test concurrency behavior in C++17 on Zephyr RTOS. Two runnable applications demonstrate how a bounded queue responds to overload and how readers can share a consistent snapshot while a writer updates it.
 
-**Both applications have passed local native simulation tests.** The [preliminary Phase 1 specifications](specs/phase1/README.md) are proposed requirements awaiting review. The reusable components have yet to be built. The applications build independently and expose no shared library API.
+**Both applications passed native simulation locally and on GitHub-hosted runners.** All 32 requirements in the [preliminary Phase 1 specifications](specs/phase1/README.md) remain proposed and unverified. The reusable components have yet to be built. The applications build independently and expose no shared library API.
 
 ## What runs today
 
@@ -26,7 +28,7 @@ source "$HOME/zephyr-native/activate.sh"
 ./tools/verify.py both
 ```
 
-Fresh provisioning still needs an end-to-end check. Local verification used an existing environment. To run just one suite, use `./tools/verify.py producer-consumer` or `./tools/verify.py reader-writer`.
+To run just one suite, use `./tools/verify.py producer-consumer` or `./tools/verify.py reader-writer`.
 
 To build and run a default image manually, choose either application directory in the subshell.
 
@@ -41,9 +43,11 @@ To build and run a default image manually, choose either application directory i
 
 ## Verification and evidence
 
+On December 21, 2026, [GitHub Actions run #1](https://github.com/codesavvy-labs/zephyr-realtime-components/actions/runs/50867681604) passed on `main` at `7ecf811`. Both Ubuntu 24.04 jobs provisioned fresh environments independently. See the [verification record](docs/verification.md#initial-hosted-run) for test results and artifact review.
+
 The local baseline at `bcd9413` passed independent and combined runs. The producer suite passed five host C++ cases and three Python tests, including ten additional simulator runs per configuration. The reader default image and both integration tests passed. The negative control deliberately bypasses synchronization. The harness requires simulator exit 1 **and** evidence of inconsistent reads and overlapping writer access.
 
-The verifier in `tools/` creates temporary application trees from tracked files and writes filtered logs under `verification-logs/run-*/`. The [GitHub Actions workflow](.github/workflows/zephyr-ci.yml) defines separate Ubuntu jobs for each application on pushes, pull requests and manual dispatch. Each job provisions its own environment and runs the same verifier. GitHub-hosted execution remains unverified.
+The verifier in `tools/` creates temporary application trees from tracked files and writes filtered logs under `verification-logs/run-*/`. The [GitHub Actions workflow](.github/workflows/zephyr-ci.yml) defines separate Ubuntu jobs for each application on pushes, pull requests and manual dispatch. Each job provisions its own environment and runs the same verifier.
 
 Native simulation exercises particular schedules. It cannot establish hardware deadlines, starvation bounds or behavior on multiple physical cores. See [technical debt](docs/technical_debt.md) for validation gaps.
 

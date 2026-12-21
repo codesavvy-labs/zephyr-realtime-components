@@ -1,11 +1,19 @@
 # Technical debt
 
-These items remain open. **High** marks gaps that limit confidence in a baseline or a hardware claim. **Medium** marks improvements to repeatability, diagnostics or operational resilience. **Low** marks an optional tooling improvement. Priorities indicate relative impact within the affected use case.
+## Completed initial validation
+
+Both checks passed in the [initial hosted run](verification.md#initial-hosted-run) on December 21, 2026 at `7ecf811`.
+
+- **Fresh environment provisioning — complete.** Both Ubuntu 24.04 jobs created independent environments successfully.
+- **GitHub-hosted CI — complete.** Both application jobs passed. Both verification artifacts were retained and inspected.
+
+## Open items
+
+**High** marks gaps that limit confidence in a baseline or a hardware claim. **Medium** marks improvements to repeatability, diagnostics or operational resilience. **Low** marks an optional tooling improvement. Priorities indicate relative impact within the affected use case.
 
 | Priority | Open item | Current impact | Recommended next step |
 |---|---|---|---|
-| High | Fresh environment provisioning | Local runs used an existing workspace. Missing packages or unavailable versions may surface on a clean host. | Provision an empty Ubuntu 24.04 environment and run both suites before relying on bootstrap instructions. |
-| High | GitHub-hosted CI | Local YAML checks cannot verify action downloads, runner permissions, time budgets or artifact delivery. | Run both hosted jobs when authorized and inspect logs and artifacts for successful and failing runs. |
+| Medium | Node.js 20 deprecation | Run #1 reported a Node.js 20 deprecation warning for `actions/upload-artifact` v4.6.2. Both uploads succeeded, but future runner changes could affect artifact delivery. | In a future maintenance assignment, evaluate a compatible newer action revision, retain a full commit pin and check artifact upload and retrieval on success and failure. |
 | High | Dirty Zephyr module working trees | Revision checks can pass with locally modified workspace files. | Check the Zephyr and active module worktrees for tracked changes and relevant untracked files, then flag or reject drift. |
 | High | Source identity in evidence | The verifier copies working files, but logs do not record the source commit or dirty status. | Record the repository SHA and staged, unstaged and untracked status with each run. Record a digest of the files copied for verification. |
 | Medium | Python dependency hash locking | Version constraints do not authenticate downloaded package files against a recorded digest. | Evaluate a reviewed hash lock for supported Python and platform combinations and validate clean installation. |

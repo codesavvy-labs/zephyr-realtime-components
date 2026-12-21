@@ -51,4 +51,21 @@ west build -b native_sim/native/64 -d "$out/build" .
 
 The runner prints its repository-relative `verification-logs/run-*/` directory. Inspect `summary.log` and each application log for commands, timings and exit status. Logs filter local paths and common credential markers. Review them before sharing. The test harnesses capture some simulator output internally.
 
-[GitHub Actions](../.github/workflows/zephyr-ci.yml) creates independent Ubuntu jobs on pushes, pull requests and manual runs. Each provisions a new workspace and invokes the same verifier for one application. Verification logs are uploaded even on test failure and retained for 14 days. For failures before verification starts, use the Actions step output. Local checks cannot establish hosted runner behavior or hardware timing guarantees.
+[GitHub Actions](../.github/workflows/zephyr-ci.yml) creates independent Ubuntu jobs on pushes, pull requests and manual runs. Each provisions a new workspace and invokes the same verifier for one application. The workflow attempts to upload verification logs even after test failure and requests 14 days of retention. For failures before verification starts, use the Actions step output.
+
+## Initial hosted run
+
+[Zephyr native simulation #1](https://github.com/codesavvy-labs/zephyr-realtime-components/actions/runs/50867681604) succeeded on December 21, 2026. Workflow `zephyr-ci.yml` ran on `main` at commit `7ecf811baa8d6b941d2489f1d5f11c0aaa597e7b`. The full workflow took **5 min 35 s**. Each GitHub-hosted Ubuntu 24.04 job provisioned its own fresh environment and verified one application.
+
+| Job | Results from the retained verification logs |
+|---|---|
+| Producer–consumer | Five host C++ unit cases passed. The default, overload and stress integration tests passed. Application verification took 64.647 seconds and exited 0. |
+| Reader–writer | The default native simulator build and execution passed. Both the synchronized test and the unsynchronized negative control passed. All orchestration commands exited 0. |
+
+The default synchronized reader–writer run recorded 30 reads, 9 writes, zero inconsistent reads and zero exclusion violations. At most 3 readers held access concurrently. The longest observed writer acquisition took 20,000 µs of simulated time.
+
+The negative control runs separately. It intentionally disables synchronization. The test requires simulator exit 1, inconsistent reads and exclusion violations. Detecting those faults makes the test pass, so the enclosing test command exits 0.
+
+Both application artifacts were retained and inspected. The review found sanitized workspace paths and no apparent credentials or sensitive information. Filtering remains heuristic. Review future logs before distribution.
+
+Workflow and verification durations measure elapsed host time. The simulated acquisition time describes one workload and schedule. It establishes no worst-case bound or physical hardware guarantee. These results cover the two example applications. All 32 [proposed component requirements](../specs/phase1/verification_matrix.md) remain unverified.
