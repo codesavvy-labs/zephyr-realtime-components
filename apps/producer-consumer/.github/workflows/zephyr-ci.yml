@@ -1,0 +1,55 @@
+name: Zephyr CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  native-sim:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    env:
+      ZEPHYR_REVISION: 8e1681c1d83b6a441a064564e72ba3ab7f1df49f
+      ZEPHYR_TOOLCHAIN_VARIANT: host
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install native_sim dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake device-tree-compiler git ninja-build python3-venv
+
+      - name: Set up the pinned Zephyr workspace
+        run: |
+          venv="$RUNNER_TEMP/zephyr-venv"
+          zephyr_base="$RUNNER_TEMP/zephyr-workspace/zephyr"
+          python3 -m venv "$venv"
+          source "$venv/bin/activate"
+          python -m pip install west
+
+          git init "$zephyr_base"
+          git -C "$zephyr_base" fetch --depth 1 https://github.com/zephyrproject-rtos/zephyr.git "$ZEPHYR_REVISION"
+          git -C "$zephyr_base" checkout --detach FETCH_HEAD
+          west init -l "$zephyr_base"
+          (
+            cd "$zephyr_base"
+            west update --narrow --fetch-opt=--depth=1
+            west packages pip --install
+          )
+
+          echo "$venv/bin" >> "$GITHUB_PATH"
+          echo "ZEPHYR_BASE=$zephyr_base" >> "$GITHUB_ENV"
+
+      - name: Build and test both native_sim configurations
+        timeout-minutes: 10
+        run: ./tests/run_tests.sh
