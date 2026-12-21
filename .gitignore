@@ -39,3 +39,6 @@ zephyr-venv/
 *.swp
 *~
 .DS_Store
+
+# Isolated verification runs
+/verification-logs/

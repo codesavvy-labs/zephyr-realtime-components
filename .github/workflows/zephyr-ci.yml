@@ -1,0 +1,46 @@
+name: Zephyr native simulation
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify ${{ matrix.application }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        application: [producer-consumer, reader-writer]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Ubuntu host tools
+        timeout-minutes: 8
+        run: ./tools/provision.sh --host-tools
+
+      - name: Provision pinned Zephyr environment
+        timeout-minutes: 22
+        run: ./tools/provision.sh "$RUNNER_TEMP/native-sim"
+
+      - name: Run application verification
+        timeout-minutes: 10
+        run: |
+          source "$RUNNER_TEMP/native-sim/activate.sh"
+          ./tools/verify.py "${{ matrix.application }}"
+
+      - name: Retain verification evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: verification-${{ matrix.application }}-${{ github.run_attempt }}
+          path: verification-logs/run-*/*.log
+          if-no-files-found: warn
+          retention-days: 14

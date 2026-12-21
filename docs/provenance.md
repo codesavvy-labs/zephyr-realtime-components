@@ -11,14 +11,12 @@ Both applications entered this repository through local `git subtree add` import
 
 The external Phase 0B report `~/projects/zephyr_phase0b_baseline.md` records passing pre-import runs on Zephyr `8e1681c1d83b6a441a064564e72ba3ab7f1df49f`, host C++17 and `native_sim/native/64`. The reader bypass simulator intentionally exits 1. The integration harness verifies that outcome. Phase 0C verified Git identity only. Simulation does not establish hardware timing guarantees.
 
-## Future CI
+## CI migration
 
-The preserved `apps/producer-consumer/.github/workflows/zephyr-ci.yml` is nested outside the root workflow directory and will not run as repository CI. In a later phase, adapt its pinned checkout and Zephyr setup, read-only permissions, disabled credential persistence and timeouts into a root `.github/workflows/` workflow. Share workspace provisioning and set an absolute Zephyr base and host toolchain. Use independent jobs with fresh build directories. Run application commands from the corresponding app root.
-
-- Producer — run `./tests/run_tests.sh` for both configurations, host unit cases and repeated simulations.
-- Reader — build and run the default application and run `python -m unittest discover -s tests -v`. Let the harness judge both synchronized and bypass exits.
-
-Compare results against Phase 0B before changing application behavior.
+Phase 0E replaced the nested workflow with [root CI](../.github/workflows/zephyr-ci.yml).
+The imported version remains available via
+`git show 668fac458b8030c07de7d2945b6c5c742639bcff:apps/producer-consumer/.github/workflows/zephyr-ci.yml`.
+See [build and verification](verification.md) for the shared entry point.
 
 ## Publication remains pending
 
